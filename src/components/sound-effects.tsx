@@ -38,14 +38,18 @@ export function SoundEffects() {
       if (element instanceof HTMLElement) play(element.dataset.soundClick as SoundName)
     }
 
-    // Capture phase, so the audio is ready before any click handler asks for a sound.
+    // Capture phase, so the audio is created and resumed before any click handler asks for a sound.
     document.addEventListener('pointerdown', unlockSound, true)
+    document.addEventListener('click', unlockSound, true)
+    document.addEventListener('touchstart', unlockSound, true)
     document.addEventListener('keydown', unlockSound, true)
     document.addEventListener('pointerover', onPointerOver)
     document.addEventListener('click', onClick)
 
     return () => {
       document.removeEventListener('pointerdown', unlockSound, true)
+      document.removeEventListener('click', unlockSound, true)
+      document.removeEventListener('touchstart', unlockSound, true)
       document.removeEventListener('keydown', unlockSound, true)
       document.removeEventListener('pointerover', onPointerOver)
       document.removeEventListener('click', onClick)

@@ -46,20 +46,22 @@ export function onSoundChange(callback: () => void) {
   return () => window.removeEventListener(CHANGE_EVENT, callback)
 }
 
-// Call from a click, tap or key press. Until then there is no audio context and play() does nothing.
+// Call from a click, tap or key press. Creates the audio context and resumes it immediately
+// so the very first interaction works without needing a second click.
 export function unlockSound() {
-  if (context) {
-    if (context.state === 'suspended') void context.resume().catch(() => undefined)
-    return
+  if (!context) {
+    const AudioCtor =
+      window.AudioContext ??
+      (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+    if (!AudioCtor) return
+    context = new AudioCtor()
+    master = context.createGain()
+    master.gain.value = MASTER_VOLUME
+    master.connect(context.destination)
   }
-  const AudioCtor =
-    window.AudioContext ??
-    (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
-  if (!AudioCtor) return
-  context = new AudioCtor()
-  master = context.createGain()
-  master.gain.value = MASTER_VOLUME
-  master.connect(context.destination)
+  if (context.state === 'suspended') {
+    void context.resume().catch(() => undefined)
+  }
 }
 
 type Voice = (audio: AudioContext, out: AudioNode, start: number, pitch: number) => void
@@ -152,7 +154,7 @@ const VOICES: Record<SoundName, Voice> = {
   },
 }
 
-export function play(name: SoundName, { pitch = 1, volume = 1 }: PlayOptions = {}) {
+function triggerVoice(name: SoundName, { pitch = 1, volume = 1 }: PlayOptions) {
   if (!context || !master || context.state !== 'running' || !isSoundOn()) return
   let out: AudioNode = master
   if (volume !== 1) {
@@ -162,4 +164,27 @@ export function play(name: SoundName, { pitch = 1, volume = 1 }: PlayOptions = {
     out = gain
   }
   VOICES[name](context, out, context.currentTime + 0.005, pitch)
+}
+
+export function play(name: SoundName, options: PlayOptions = {}) {
+  if (!isSoundOn()) return
+  if (!context && navigator.userActivation?.hasBeenActive) {
+    unlockSound()
+  }
+  if (!context || !master) return
+  if (context.state === 'running') {
+    triggerVoice(name, options)
+    return
+  }
+  if (context.state === 'suspended') {
+    const requestedAt = performance.now()
+    void context
+      .resume()
+      .then(() => {
+        if (performance.now() - requestedAt < 250) {
+          triggerVoice(name, options)
+        }
+      })
+      .catch(() => undefined)
+  }
 }
