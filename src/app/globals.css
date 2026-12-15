@@ -1,0 +1,275 @@
+@import '@ui-sdk/core/layer.css';
+@import 'tailwindcss';
+@custom-variant dark (&:is(.dark *));
+
+/* ==========================================================================
+   Tokens
+   ========================================================================== */
+
+@theme inline {
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-surface: var(--surface);
+  --color-page: var(--page);
+
+  /* Monochrome: point the zinc scale at Tailwind's pure greys, so every zinc utility is neutral. */
+  --color-zinc-50: var(--color-neutral-50);
+  --color-zinc-100: var(--color-neutral-100);
+  --color-zinc-200: var(--color-neutral-200);
+  --color-zinc-300: var(--color-neutral-300);
+  --color-zinc-400: var(--color-neutral-400);
+  --color-zinc-500: var(--color-neutral-500);
+  --color-zinc-600: var(--color-neutral-600);
+  --color-zinc-700: var(--color-neutral-700);
+  --color-zinc-800: var(--color-neutral-800);
+  --color-zinc-900: var(--color-neutral-900);
+  --color-zinc-950: var(--color-neutral-950);
+}
+
+:root {
+  --fg: var(--color-zinc-900);
+  --muted: var(--color-zinc-500);
+  --line: var(--color-zinc-100);
+  --surface: var(--color-zinc-100);
+  --page: #ffffff;
+}
+
+.dark {
+  --fg: var(--color-zinc-100);
+  --muted: var(--color-zinc-400);
+  --line: var(--color-zinc-800);
+  --surface: var(--color-zinc-900);
+  --page: var(--color-zinc-950);
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+
+/*
+  The default border color has changed to `currentColor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+
+  *,
+  ::before,
+  ::after {
+    corner-shape: squircle;
+  }
+
+  .rounded-full {
+    corner-shape: round;
+  }
+
+  /* Scrollbar hidden on purpose for a clean look; the page still scrolls with wheel, touch and keyboard. */
+  html {
+    background-color: var(--page);
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar {
+    display: none;
+  }
+
+  body {
+    scrollbar-width: none;
+  }
+
+  body::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+:root { interpolate-size: allow-keywords; }
+
+/* ==========================================================================
+   Motion
+   ========================================================================== */
+
+@keyframes fade-up { from { opacity: 0; transform: translateY(8px); } }
+.fade-up { animation: fade-up 400ms cubic-bezier(0.23, 1, 0.32, 1) both; animation-delay: calc(var(--stagger, 0) * 50ms); }
+
+/* Hero headline: each word comes into focus in turn. */
+@keyframes word-in { from { opacity: 0; filter: blur(6px); transform: translateY(6px); } }
+.word-in { animation: word-in 600ms cubic-bezier(0.23, 1, 0.32, 1) both; animation-delay: calc(var(--stagger, 0) * 70ms); }
+
+/* Clock colon */
+@keyframes colon-blink { 50% { opacity: 0; } }
+.time-colon { animation: colon-blink 2s steps(1) infinite; }
+
+/* ==========================================================================
+   Hover effects on hero words
+   Each effect is a class on a word or phrase: see src/components/fx.
+   ========================================================================== */
+
+.fx { color: var(--fg); }
+.fx-link { text-decoration: underline dotted var(--color-zinc-400); text-underline-offset: 4px; transition: text-decoration-color 150ms ease-out; }
+.dark .fx-link { text-decoration-color: var(--color-zinc-600); }
+.fx-link:hover { text-decoration-color: var(--fg); }
+
+/* Redact: a bar slides over each word, one after another, and leaves the other way. */
+.fx-redact, .fx-restless, .fx-pulse { cursor: default; }
+.fx-word { position: relative; display: inline-block; }
+.fx-word::after { content: ''; position: absolute; inset: 0.12em -0.14em 0; border-radius: 3px; background: var(--fg); transform: rotate(var(--r, 0deg)) scaleX(0); transform-origin: right center; transition: transform 240ms cubic-bezier(0.7, 0, 0.2, 1); transition-delay: calc(var(--i) * 60ms); }
+.fx-redact:hover .fx-word::after { transform: rotate(var(--r, 0deg)) scaleX(1); transform-origin: left center; }
+
+/* Restless: every letter fidgets, out of step with its neighbours. */
+@keyframes restless { from { transform: translateY(0.07em) rotate(-7deg); } to { transform: translateY(-0.14em) rotate(8deg); } }
+.fx-letters { display: inline-block; white-space: nowrap; }
+.fx-letter { display: inline-block; }
+.fx-restless:hover .fx-letter { animation: restless 240ms ease-in-out infinite alternate; animation-delay: calc(var(--i) * -83ms); }
+
+/* Drawn lines: a scribble, a circle or a heartbeat that draws itself. */
+.fx-draw { position: relative; display: inline-block; }
+/* Hidden at rest: a round line cap would otherwise leave a dot where the line starts. */
+.fx-draw > svg { position: absolute; overflow: visible; opacity: 0; transition: opacity 120ms ease-out 400ms; pointer-events: none; }
+.fx-draw:is(:hover, :focus-visible, [data-open]) > svg { opacity: 1; transition-delay: 0ms; }
+.fx-draw > svg path { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 520ms cubic-bezier(0.65, 0, 0.35, 1); }
+.fx-draw:is(:hover, :focus-visible, [data-open]) > svg path { stroke-dashoffset: 0; }
+.fx-draw.fx-link:is(:hover, :focus-visible, [data-open]) { text-decoration-color: transparent; }
+.fx-scribble { left: -5%; bottom: -0.36em; width: 110%; height: 0.5em; }
+.fx-circle { top: -28%; left: -16%; width: 132%; height: 160%; }
+.fx-strike { top: 12%; left: -4%; width: 108%; height: 80%; }
+.fx-ecg { bottom: -0.3em; left: 0; width: 100%; height: 0.42em; }
+
+@keyframes heartbeat { 0%, 36%, 100% { scale: 1; } 12% { scale: 1.045; } 24% { scale: 1.02; } }
+.fx-pulse:hover { animation: heartbeat 900ms ease-in-out 300ms infinite; }
+
+/* The logo that jumps out above a link. */
+.fx-pop { position: absolute; bottom: 100%; left: 50%; display: grid; margin-left: -9px; opacity: 0; transform: translateY(70%) scale(0.2) rotate(-50deg); transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 120ms ease-out; pointer-events: none; }
+.fx-draw:is(:hover, :focus-visible, [data-open]) > .fx-pop { opacity: 1; transform: translateY(-2px) scale(1) rotate(10deg); }
+
+/* Profile card (UI SDK Hover Card): springs out of the link, then its rows land one by one. */
+.profile-card { transform-origin: var(--transform-origin); transition: opacity 160ms ease-out, scale 420ms cubic-bezier(0.34, 1.56, 0.64, 1), rotate 420ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 200ms ease-out; }
+.profile-card:is([data-starting-style], [data-ending-style]) { opacity: 0; scale: 0.6; rotate: -8deg; filter: blur(6px); }
+.profile-card[data-ending-style] { transition-duration: 140ms; transition-timing-function: ease-in; }
+@keyframes card-row-in { from { opacity: 0; transform: translateY(8px); filter: blur(4px); } }
+.profile-card .card-row { animation: card-row-in 420ms cubic-bezier(0.23, 1, 0.32, 1) both; animation-delay: calc(80ms + var(--stagger, 0) * 60ms); }
+@keyframes avatar-in { from { transform: scale(0) rotate(-120deg); } }
+.profile-card .card-avatar { animation: avatar-in 620ms cubic-bezier(0.34, 1.56, 0.64, 1) 60ms both; }
+
+/* Activity grid in the profile card: cells pop in as a diagonal wave. */
+.heat { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 8px); grid-auto-columns: 8px; gap: 3px; }
+@keyframes heat-in { from { opacity: 0; scale: 0; } }
+.heat-cell { border-radius: 2px; background: var(--fg); opacity: var(--shade, 0.08); corner-shape: round; animation: heat-in 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: calc(160ms + (var(--c) + var(--r)) * 12ms); transition: scale 150ms ease-out; }
+.heat-cell:hover { scale: 1.7; }
+.heat-cell[data-level='1'] { --shade: 0.3; }
+.heat-cell[data-level='2'] { --shade: 0.52; }
+.heat-cell[data-level='3'] { --shade: 0.76; }
+.heat-cell[data-level='4'] { --shade: 1; }
+
+/* ==========================================================================
+   Project tiles
+   A plain tile with the project's logo. On hover the logo lifts, and its parts move:
+   LiteVM's squares blink out and back, Fader UI's three faders slide.
+   ========================================================================== */
+
+.tile { transition: background-color 200ms ease-out; }
+.tile-icon { transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 300ms ease-out; }
+.tile:is(:hover, :focus-visible) .tile-icon { transform: translateY(-4px) rotate(-4deg) scale(1.06); box-shadow: 0 14px 30px -14px rgb(0 0 0 / 0.35); }
+.tile-arrow { opacity: 0; transform: translate(-4px, 4px); transition: opacity 150ms ease-out, transform 250ms cubic-bezier(0.23, 1, 0.32, 1); }
+.tile:is(:hover, :focus-visible) .tile-arrow { opacity: 1; transform: none; }
+
+.mark rect { transform-box: fill-box; transform-origin: center; }
+@keyframes mark-blink { 40% { scale: 0.2; } }
+.tile:is(:hover, :focus-visible) .mark-litevm rect { animation: mark-blink 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: calc(var(--i, 5) * 55ms); }
+@keyframes mark-gone { 45% { scale: 0; rotate: 90deg; } }
+.tile:is(:hover, :focus-visible) .mark-litevm .mark-loose { animation: mark-gone 700ms cubic-bezier(0.34, 1.56, 0.64, 1) 250ms both; }
+.mark-fader rect { transition: translate 480ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.tile:is(:hover, :focus-visible) .mark-fader rect:nth-child(1) { translate: 0 -22%; }
+.tile:is(:hover, :focus-visible) .mark-fader rect:nth-child(2) { translate: 0 14%; transition-delay: 60ms; }
+.tile:is(:hover, :focus-visible) .mark-fader rect:nth-child(3) { translate: 0 -10%; transition-delay: 120ms; }
+
+/* ==========================================================================
+   Rows
+   Lists of links. The hovered row gets a soft plate, and its neighbours step back.
+   ========================================================================== */
+
+.row { transition: background-color 150ms ease-out, opacity 150ms ease-out; }
+.row:hover, .row:focus-visible { background: var(--surface); }
+.row-list:has(.row:hover) .row:not(:hover) { opacity: 0.55; }
+.row-arrow { opacity: 0; transform: translate(-3px, 3px); transition: opacity 150ms ease-out, transform 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+.row:hover .row-arrow, .row:focus-visible .row-arrow { opacity: 1; transform: none; }
+
+/* ==========================================================================
+   Swap label
+   Two labels in one spot; the second replaces the first (used by the copy-email button).
+   ========================================================================== */
+
+.swap-label { position: relative; display: inline-grid; }
+.swap-label > .swap-from, .swap-label > .swap-to { grid-area: 1 / 1; justify-self: start; transition: opacity 180ms ease-out, transform 220ms cubic-bezier(0.23, 1, 0.32, 1), filter 180ms ease-out; }
+.swap-label > .swap-to { opacity: 0; transform: translateY(6px); filter: blur(3px); }
+.swap-label[data-swapped] > .swap-from { opacity: 0; transform: translateY(-6px); filter: blur(3px); }
+.swap-label[data-swapped] > .swap-to { opacity: 1; transform: none; filter: none; }
+
+/* ==========================================================================
+   Theme change
+   The new theme expands smoothly as a circle from the toggle (View Transitions).
+   Suppressing element CSS transitions during capture prevents mid-fade snapshots.
+   Elsewhere, colours ease over on their own.
+   ========================================================================== */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 9999; }
+.theme-switching, .theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
+.theme-fade, .theme-fade *, .theme-fade *::before, .theme-fade *::after { transition: background-color 450ms ease, color 450ms ease, border-color 450ms ease, box-shadow 450ms ease, fill 450ms ease, stroke 450ms ease !important; }
+
+/* ==========================================================================
+   Accordion
+   Native <details name="work">. Height animates where ::details-content is supported; elsewhere it opens instantly.
+   ========================================================================== */
+
+details.accordion > summary { list-style: none; cursor: pointer; }
+details.accordion > summary::-webkit-details-marker { display: none; }
+details.accordion::details-content { block-size: 0; overflow: clip; transition: block-size 150ms cubic-bezier(0.23, 1, 0.32, 1), content-visibility 150ms allow-discrete; }
+details.accordion[open]::details-content { block-size: auto; transition-duration: 250ms; }
+details.accordion .accordion-chevron { transition: rotate 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+details.accordion[open] .accordion-chevron { rotate: 180deg; }
+details.accordion .accordion-reveal { opacity: 0; transform: translateY(4px); transition: opacity 100ms ease-out, transform 100ms ease-out; }
+details.accordion[open] .accordion-reveal { opacity: 1; transform: none; transition-duration: 300ms; transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1); transition-delay: calc(60ms + var(--stagger, 0) * 50ms); }
+
+/* ==========================================================================
+   Focus
+   ========================================================================== */
+
+:where(a, button, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--color-zinc-900);
+  outline-offset: 3px;
+}
+.dark :where(a, button, summary, [tabindex]:not([tabindex="-1"])):focus-visible { outline-color: var(--color-zinc-100); }
+
+/* ==========================================================================
+   Reduced motion
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-up, .word-in, .time-colon, .fx-letter, .fx-pulse, .profile-card .card-row, .profile-card .card-avatar, .heat-cell { animation: none !important; }
+  .fx-word::after, .fx-pop, .fx-draw > svg { display: none; }
+  .mark rect { animation: none !important; translate: none !important; }
+  .tile-icon { transform: none !important; }
+  .profile-card { transition: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .row, .row-arrow, .swap-label > .swap-from, .swap-label > .swap-to { transition: none; }
+  details.accordion::details-content, details.accordion .accordion-chevron, details.accordion .accordion-reveal { transition: none; }
+  details.accordion .accordion-reveal { transform: none; }
+}
