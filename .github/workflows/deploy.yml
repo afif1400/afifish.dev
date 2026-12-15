@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [master]
   schedule:
     # Refresh GitHub profile counts and activity grid daily (02:00 UTC / 07:30 IST).
     - cron: '0 2 * * *'

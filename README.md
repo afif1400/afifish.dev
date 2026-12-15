@@ -18,4 +18,4 @@ pnpm dev
 - `src/lib/github.ts`: the live numbers in the GitHub card.
 - `src/components/fx/`: the hover effects on the hero words.
 
-Hosted on GitHub Pages (`afifish.dev`). Pushes to `main` (and a daily GitHub Actions schedule to refresh the GitHub activity grid) build `out/` and deploy automatically via `.github/workflows/deploy.yml`.
+Hosted on GitHub Pages (`afifish.dev`). Pushes to `master` (and a daily GitHub Actions schedule to refresh the GitHub activity grid) build `out/` and deploy automatically via `.github/workflows/deploy.yml`.
