@@ -1,13 +1,12 @@
 import { Fragment } from 'react'
 import { site } from '@/content/site'
-import { staggerStyle } from '@/components/section'
 import { CopyEmail } from '@/components/copy-email'
 import { LocalTime } from '@/components/local-time'
 import { TextLink } from '@/components/text-link'
 
 export function Elsewhere() {
   return (
-    <section className="fade-up" style={staggerStyle(8)} aria-labelledby="elsewhere">
+    <section aria-labelledby="elsewhere">
       <h2 id="elsewhere" className="text-sm text-muted">
         Say hello
       </h2>

@@ -5,7 +5,7 @@ import { Section } from '@/components/section'
 
 export function OpenSource() {
   return (
-    <Section title="Open source" order={6}>
+    <Section title="Open source">
       <p className="-mt-3 mb-3 text-sm text-muted">Pull requests merged into other people&rsquo;s projects.</p>
       <ul className="row-list">
         {contributions.map((item) => (
