@@ -7,7 +7,7 @@ import { TextLink } from '@/components/text-link'
 
 export function WorkHistory() {
   return (
-    <Section title="At work" order={7}>
+    <Section title="At work">
       <ul className="divide-y divide-line">
         {workHistory.map((item) => (
           <WorkItem key={item.slug} item={item} />

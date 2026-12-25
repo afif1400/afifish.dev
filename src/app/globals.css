@@ -101,12 +101,16 @@
    Motion
    ========================================================================== */
 
+/* Entrances fill backwards only: an element is hidden while it waits its turn, and once the
+   animation ends it is plain content again, with nothing left for a browser to hold on to.
+   Only sections on the first screen fade in. Sections further down are never hidden: Safari
+   could leave them invisible, and nobody sees a fade that plays off screen. */
 @keyframes fade-up { from { opacity: 0; transform: translateY(8px); } }
-.fade-up { animation: fade-up 400ms cubic-bezier(0.23, 1, 0.32, 1) both; animation-delay: calc(var(--stagger, 0) * 50ms); }
+.fade-up { animation: fade-up 400ms cubic-bezier(0.23, 1, 0.32, 1) backwards; animation-delay: calc(var(--stagger, 0) * 50ms); }
 
 /* Hero headline: each word comes into focus in turn. */
 @keyframes word-in { from { opacity: 0; filter: blur(6px); transform: translateY(6px); } }
-.word-in { animation: word-in 600ms cubic-bezier(0.23, 1, 0.32, 1) both; animation-delay: calc(var(--stagger, 0) * 70ms); }
+.word-in { animation: word-in 600ms cubic-bezier(0.23, 1, 0.32, 1) backwards; animation-delay: calc(var(--stagger, 0) * 70ms); }
 
 /* Clock colon */
 @keyframes colon-blink { 50% { opacity: 0; } }
